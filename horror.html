@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Dark Hall - Horror Game</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: red;
+  font-family: monospace;
+  text-align: center;
+}
+
+#rotateWarn {
+  position: fixed;
+  inset: 0;
+  background: black;
+  color: red;
+  display: none;
+  font-size: 26px;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+@media screen and (orientation: portrait) {
+  #rotateWarn {
+    display: flex;
+  }
+  canvas, h2, p {
+    display: none;
+  }
+}
+
+#game {
+  background: #000;
+  display: block;
+  margin: auto;
+}
+
+#msg {
+  padding: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="rotateWarn">🔄 PUTAR HP KE LANDSCAPE</div>
+
+<h2>DARK HALL 👁️</h2>
+<p id="msg">Jangan berhenti...</p>
+<canvas id="game" width="600" height="400"></canvas>
+
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+
+let player = {x: 300, y: 200};
+let monster = {x: Math.random()*600, y: Math.random()*400};
+let show = false;
+let alive = true;
+
+// === AUDIO SUARA HORROR ===
+const scream = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_7ad9c1f8c9.mp3");
+const whisper = new Audio("https://cdn.pixabay.com/download/audio/2022/03/16/audio_8a4b6d0c03.mp3");
+const breath = new Audio("https://cdn.pixabay.com/download/audio/2022/01/18/audio_d4c1f6ec8c.mp3");
+
+scream.volume = 0.7;
+whisper.volume = 0.4;
+breath.volume = 0.3;
+
+document.addEventListener("keydown", (e) => {
+  if (!alive) return;
+  if (e.key == "ArrowUp") player.y -= 10;
+  if (e.key == "ArrowDown") player.y += 10;
+  if (e.key == "ArrowLeft") player.x -= 10;
+  if (e.key == "ArrowRight") player.x += 10;
+});
+
+function drawDarkness(){
+  ctx.fillStyle = "rgba(0,0,0,0.93)";
+  ctx.fillRect(0,0,600,400);
+  ctx.clearRect(player.x-35, player.y-35, 70, 70);
+}
+
+function draw(){
+  ctx.fillStyle = "black";
+  ctx.fillRect(0,0,600,400);
+
+  if(show){
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(monster.x, monster.y, 20, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = "red";
+  ctx.fillRect(player.x, player.y, 10, 10);
+
+  drawDarkness();
+
+  if (alive && Math.random() < 0.01){
+    show = true;
+    monster.x = Math.random()*600;
+    monster.y = Math.random()*400;
+    whisper.play();
+    setTimeout(()=>show=false, 500);
+  }
+
+  if (alive && Math.random() < 0.003){
+    breath.play();
+  }
+
+  if (Math.abs(player.x-monster.x)<15 && Math.abs(player.y-monster.y)<15){
+    alive = false;
+    scream.play();
+    document.getElementById("msg").innerText = "💀 KAMU MATI...";
+  }
+
+  requestAnimationFrame(draw);
+}
+
+draw();
+</script>
+</body>
+</html>
